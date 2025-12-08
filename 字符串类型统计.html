@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>鲸眼</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"PingFang SC"', '"Helvetica Neue"', '"Microsoft YaHei"', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #0052d9;
+            --primary-blue-light: #e6efff;
+            --primary-green: #00a870;
+            --primary-orange: #fa8c16;
+            --primary-purple: #8b5cf6;
+            --bg-color-page: #f5f7fa;
+            --bg-color-container: #ffffff;
+            --bg-color-nav: #1f2937;
+            --text-color-primary: #1f2d3d;
+            --text-color-secondary: #64748b;
+            --border-color-split: #e5e7eb;
+        }
+
+        body {
+            background-color: var(--bg-color-page);
+            color: var(--text-color-primary);
+            font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nta-layout {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* 头部导航 */
+        .nta-header {
+            height: 56px;
+            background-color: var(--bg-color-nav);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .nta-header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: 40px;
+        }
+
+        .nta-header-nav {
+            display: flex;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .nta-header-nav a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .nta-header-nav a:hover,
+        .nta-header-nav a.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nta-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #ffffff;
+        }
+
+        .nta-header-actions button {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            padding: 4px 8px;
+            transition: color 0.3s;
+        }
+
+        .nta-header-actions button:hover {
+            color: #ffffff;
+        }
+
+        /* 主体布局 */
+        .nta-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* 恢复原始左侧边栏样式 */
+        .nta-sidebar-nav {
+            width: 160px;
+            background-color: var(--bg-color-container);
+            border-right: 1px solid var(--border-color-split);
+            overflow-y: auto;
+        }
+
+        .nta-sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            color: var(--text-color-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nta-sidebar-nav-item:hover {
+            background-color: var(--primary-blue-light);
+            color: var(--primary-blue);
+        }
+
+        .nta-sidebar-nav-item.active {
+            background-color: var(--primary-blue-light);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .nta-content-wrapper {
+            flex: 1;
+            background-color: var(--bg-color-page);
+            overflow-y: auto;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 9999px;
+            background-color: var(--primary-blue-light);
+            color: var(--primary-blue);
+            font-size: 12px;
+        }
+        .stat-card {
+            background-color: var(--bg-color-container);
+            border: 1px solid var(--border-color-split);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(31, 45, 61, 0.05);
+        }
+        .progress-wrap { height: 10px; background: #edf2f7; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 10px; border-radius: 9999px; }
+        .segmented { display:inline-flex; border:1px solid var(--border-color-split); border-radius:9999px; overflow:hidden; background:#fff; }
+        .segmented .option { padding:6px 12px; font-size:12px; color:var(--text-color-secondary); background:#fff; border:none; cursor:pointer; }
+        .segmented .option.active { color:#fff; background:var(--primary-blue); }
+        .tabs-underline { display:flex; gap:16px; border-bottom:1px solid var(--border-color-split); }
+        .tabs-underline .tab { padding:10px 2px; font-size:14px; color:var(--text-color-secondary); cursor:pointer; position:relative; }
+        .tabs-underline .tab.active { color:var(--primary-blue); }
+        .tabs-underline .tab.active::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--primary-blue); }
+        
+        /* 新增字段选中高亮样式（已移除sort-icon相关样式） */
+        .field-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color-split);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .field-item:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        .field-item.selected {
+            background-color: var(--primary-blue-light);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+        .field-item .field-name {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 字段图标样式 */
+        .field-icon {
+            font-size: 12px;
+            width: 16px;
+            text-align: center;
+        }
+        
+        /* 新增：统一统计视图框和字段列表的宽度对齐样式 */
+        .stats-card-container {
+            background-color: var(--bg-color-container);
+            border: 1px solid var(--border-color-split);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(31, 45, 61, 0.05);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* 右侧抽屉样式 */
+        .drawer-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-mask.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .right-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100vh;
+            background: var(--bg-color-container);
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .right-drawer.show {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            height: 56px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color-split);
+        }
+
+        .drawer-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color-primary);
+        }
+
+        .drawer-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: var(--text-color-secondary);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .drawer-close:hover {
+            background-color: #f0f0f0;
+            color: var(--text-color-primary);
+        }
+
+        .drawer-content {
+            padding: 16px;
+        }
+
+        /* 抽屉内统计项样式 */
+        .drawer-stat-item {
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="nta-layout">
+        <!-- 头部导航栏（调整active为“检索”） -->
+        <header class="nta-header">
+            <div class="nta-header-logo">
+                <span aria-hidden="true">🐳</span>
+                <span>嘉为鲸眼</span>
+            </div>
+            <nav class="nta-header-nav">
+                <a href="#">首页</a>
+                <a href="#">视图</a>
+                <a href="#" class="active">检索</a>
+                <a href="#">场景</a>
+                <a href="#">告警</a>
+                <a href="#">集成</a>
+                <a href="#">管理</a>
+            </nav>
+            <div class="nta-header-actions">
+                <button title="设置">⚙</button>
+                <button title="帮助">?</button>
+                <span>Admin ▼</span>
+            </div>
+        </header>
+        
+        <!-- 主体区域（恢复左侧边栏，保留截图样式的内容区布局） -->
+        <div class="nta-body">
+            <!-- 恢复原始左侧边栏 -->
+            <aside class="nta-sidebar-nav">
+                <div class="nta-sidebar-nav-item">
+                    <span>📊</span>
+                    <span>指标检索</span>
+                </div>
+                <div class="nta-sidebar-nav-item active">
+                    <span>📋</span>
+                    <span>日志检索</span>
+                </div>
+                <div class="nta-sidebar-nav-item">
+                    <span>🔍</span>
+                    <span>流量探索</span>
+                </div>
+                <div class="nta-sidebar-nav-item">
+                    <span>💬</span>
+                    <span>请求链检索</span>
+                </div>
+            </aside>
+
+            <!-- 内容区域（保留截图样式的左右布局） -->
+            <div class="nta-content-wrapper">
+                <div class="px-6 py-4 space-y-6">
+                    <!-- 顶部区域：第一行 - 日志分析标题 + 联合检索 + 时间选择器 -->
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-sm font-medium">日志分析</span>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span>联合检索</span>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input id="unified-toggle" type="checkbox" class="hidden" checked />
+                                    <span class="w-10 h-6 bg-blue-500 rounded-full relative">
+                                        <span id="unified-knob" class="absolute left-5 top-1 w-4 h-4 bg-white rounded-full transition"></span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            
+                            <select class="px-2 py-2 border border-[color:var(--border-color-split)] rounded text-sm bg-white">
+                                <option>近10分钟</option>
+                                <option>近30分钟</option>
+                                <option>近1小时</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 第二行 - 检索控件组：修改日志主题选择器默认选项为“文本日志采集” -->
+                    <div class="flex items-center gap-3 w-full">
+                        <select class="px-3 py-2 border border-[color:var(--border-color-split)] rounded bg-white" style="width: 150px;">
+                            <option selected>文本日志采集</option>
+                        </select>
+                        <input placeholder="请输入" class="flex-1 px-3 py-2 border border-[color:var(--border-color-split)] rounded bg-white" />
+                        <button class="px-3 py-2 border border-[color:var(--border-color-split)] rounded text-sm bg-white">检索条件</button>
+                        <button class="px-3 py-2 rounded text-sm text-white" style="background-color: var(--primary-blue);">查询</button>
+                    </div>
+
+                    <!-- 标签页 -->
+                    <div class="tabs-underline mt-3">
+                        <div class="tab">原始日志</div>
+                        <div class="tab active">日志分析</div>
+                        <div class="tab">日志聚类</div>
+                    </div>
+
+                    <!-- 左侧字段区域 + 右侧统计/图表区域 -->
+                    <div class="flex gap-6">
+                        <!-- 左侧快速分析区域（已移除所有排序箭头） -->
+                        <div class="w-1/4">
+                            <div class="bg-white border border-[color:var(--border-color-split)] rounded-xl p-4 h-full">
+                                <h4 class="font-semibold mb-3">快速分析</h4>
+                                <div class="mb-3">
+                                    <input placeholder="请输入" class="w-full px-3 py-2 border border-[color:var(--border-color-split)] rounded bg-white text-sm" />
+                                </div>
+                                <div class="space-y-3">
+                                    <!-- 基础字段（log恢复专属图标，path/serverIp保持文本图标） -->
+                                    <div>
+                                        <p class="text-sm text-[color:var(--text-color-secondary)] mb-1">基础字段 (4)</p>
+                                        <div class="field-item" data-field="log">
+                                            <span class="field-name">
+                                                <span class="field-icon">📜</span>
+                                                log(原始日志)
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="path">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                path(日志文件路径)
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="serverIp">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                serverIp(Agent设备IP)
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="dtEventTimeStamp">
+                                            <span class="field-name">
+                                                <span class="field-icon">🕒</span>
+                                                dtEventTimeStamp(日志时间)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <!-- 清洗字段（替换为user_id、response_time并添加int类型图标） -->
+                                    <div>
+                                        <p class="text-sm text-[color:var(--text-color-secondary)] mb-1">清洗字段 (2)</p>
+                                        <div class="field-item" data-field="user_id">
+                                            <span class="field-name">
+                                                <span class="field-icon">🔢</span>
+                                                user_id(用户ID)
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="response_time">
+                                            <span class="field-name">
+                                                <span class="field-icon">🔢</span>
+                                                response_time(响应时间/ms)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <!-- 额外字段（替换为iterationIndex并添加数值类型图标） -->
+                                    <div>
+                                        <p class="text-sm text-[color:var(--text-color-secondary)] mb-1">额外字段 (1)</p>
+                                        <div class="field-item" data-field="iterationIndex">
+                                            <span class="field-name">
+                                                <span class="field-icon">🔢</span>
+                                                iterationIndex(迭代索引)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <!-- 实例字段（替换为指定的4个string类型字段并添加文本图标） -->
+                                    <div>
+                                        <p class="text-sm text-[color:var(--text-color-secondary)] mb-1">实例字段 (4)</p>
+                                        <div class="field-item" data-field="__ext.container_id">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                __ext.container_id
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="__ext.container_image">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                __ext.container_image
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="__ext.container_name">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                __ext.container_name
+                                            </span>
+                                        </div>
+                                        <div class="field-item" data-field="__ext.io_kubernetes_pod">
+                                            <span class="field-name">
+                                                <span class="field-icon">📝</span>
+                                                __ext.io_kubernetes_pod
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧统计/图表区域（移除了芯片区域，替换字段值为指定IP，调整宽度对齐） -->
+                        <div class="w-3/4 space-y-6">
+                            <!-- 统计卡片（还原截图数据） -->
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="stat-card">
+                                    <p class="text-sm text-[color:var(--text-color-secondary)]">总行数</p>
+                                    <div class="flex items-end gap-2">
+                                        <p id="stat-total" class="text-3xl font-semibold">21,725</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <p class="text-sm text-[color:var(--text-color-secondary)]">出现行数</p>
+                                    <div class="flex items-end gap-2">
+                                        <p id="stat-appear" class="text-3xl font-semibold">1,725</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <p class="text-sm text-[color:var(--text-color-secondary)]">出现占比</p>
+                                    <div class="flex items-end gap-2">
+                                        <p id="stat-ratio" class="text-3xl font-semibold">15.12%</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Top5时序图 + 字段统计：调整宽度与左侧字段列表对齐 -->
+                            <div class="space-y-6">
+                                <!-- TOP5字段值时序图 -->
+                                <div class="stats-card-container">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-semibold">TOP5字段值时序图</h4>
+                                        <span id="query-time-range" class="text-xs text-[color:var(--text-color-secondary)]">查询时段: 2025-11-25 11:18:16 - 2025-11-25 11:33:16</span>
+                                    </div>
+                                    <div id="top5-line-chart" style="width:100%; height:320px;"></div>
+                                </div>
+                                
+                                <!-- 去重后字段统计 -->
+                                <div class="stats-card-container">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-semibold">去重后字段统计</h4>
+                                        <a href="#" id="view-more-btn" class="text-xs" style="color: var(--primary-blue); cursor: pointer;">查看更多</a>
+                                    </div>
+                                    <div id="field-stats-container" class="space-y-3 mt-2">
+                                        <div>
+                                            <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span>🔍</span><span>143</span></span><span class="text-xs text-[color:var(--text-color-secondary)]">16205条 · 75%</span></div>
+                                            <div class="progress-wrap"><div class="progress-fill" style="width:75%; background:#0052d9"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span>🔍</span><span>121</span></span><span class="text-xs text-[color:var(--text-color-secondary)]">1724条 · 8%</span></div>
+                                            <div class="progress-wrap"><div class="progress-fill" style="width:8%; background:#00a870"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span>🔍</span><span>265</span></span><span class="text-xs text-[color:var(--text-color-secondary)]">1518条 · 7%</span></div>
+                                            <div class="progress-wrap"><div class="progress-fill" style="width:7%; background:#fa8c16"></div></div>
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2"><span>🔍</span><span>168</span></span><span class="text-xs text-[color:var(--text-color-secondary)]">543条 · 2%</span></div>
+                                            <div class="progress-wrap"><div class="progress-fill" style="width:2%; background:#8b5cf6"></div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧抽屉 -->
+    <div id="drawer-mask" class="drawer-mask"></div>
+    <div id="right-drawer" class="right-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">完整字段统计</div>
+            <button id="drawer-close" class="drawer-close">×</button>
+        </div>
+        <div class="drawer-content" id="drawer-stat-content">
+            <!-- 动态生成的统计数据会插入到这里 -->
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 联合检索开关逻辑
+  var toggle = document.getElementById('unified-toggle');
+  var knob = document.getElementById('unified-knob');
+  if (toggle && knob) {
+    toggle.addEventListener('change', function() { 
+      knob.style.left = toggle.checked ? '26px' : '4px'; 
+      toggle.checked ? knob.parentElement.classList.add('bg-blue-500') : knob.parentElement.classList.remove('bg-blue-500');
+    });
+  }
+
+  // 字段选中高亮逻辑
+  const fieldItems = document.querySelectorAll('.field-item');
+  fieldItems.forEach(item => {
+    item.addEventListener('click', function() {
+      this.classList.toggle('selected');
+    });
+  });
+
+  // ========== 搜索检索和时间选择器联动逻辑 ==========
+  const searchInput = document.getElementById('search-input');
+  const searchBtn = document.getElementById('search-btn');
+  const timeSelector = document.getElementById('time-selector');
+  let lineChart = null;
+
+  // 根据关键字和时间范围生成模拟数据
+  function generateMockData(keyword, timeRange) {
+    const seed = (keyword ? keyword.length * 17 + (keyword.charCodeAt(0) || 0) : 0) + parseInt(timeRange);
+    const random = (min, max) => Math.floor(min + (Math.abs(Math.sin(seed + min * max)) * (max - min)));
+    
+    const baseTotal = timeRange === '10' ? 21725 : (timeRange === '30' ? 58000 : 120000);
+    const total = random(baseTotal * 0.8, baseTotal * 1.2);
+    const appear = random(Math.floor(total * 0.05), Math.floor(total * 0.25));
+    const ratio = ((appear / total) * 100).toFixed(2);
+    
+    // 生成时序图数据
+    const pointCount = timeRange === '10' ? 9 : (timeRange === '30' ? 15 : 20);
+    const timeLabels = [];
+    const now = new Date();
+    for (let i = pointCount - 1; i >= 0; i--) {
+      const t = new Date(now.getTime() - i * parseInt(timeRange) / pointCount * 60000);
+      timeLabels.push(t.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+    }
+    
+    const fieldData = [];
+    for (let j = 0; j < 5; j++) {
+      const name = String(random(100, 300));
+      const data = timeLabels.map(() => random(10, 250));
+      fieldData.push({ name, data });
+    }
+    
+    // 生成字段统计数据
+    const fieldStats = [];
+    const colors = ['#0052d9', '#00a870', '#fa8c16', '#8b5cf6'];
+    let remainPercent = 100;
+    for (let i = 0; i < 4; i++) {
+      const value = random(100, 300);
+      const percent = i < 3 ? Math.min(remainPercent - (3 - i) * 2, random(5, Math.floor(remainPercent * 0.7))) : Math.max(2, remainPercent);
+      remainPercent -= percent;
+      const count = Math.floor(total * percent / 100);
+      fieldStats.push({ value, count, percent, color: colors[i] });
+    }
+    
+    return { total, appear, ratio, timeLabels, fieldData, fieldStats };
+  }
+
+  // 获取查询时间范围字符串
+  function getTimeRangeStr(minutes) {
+    const now = new Date();
+    const end = now.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\//g, '-');
+    now.setMinutes(now.getMinutes() - parseInt(minutes));
+    const start = now.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\//g, '-');
+    return `查询时段: ${start} - ${end}`;
+  }
+
+  // 更新统计视图
+  function updateStatsView() {
+    const keyword = searchInput ? searchInput.value.trim() : '';
+    const timeRange = timeSelector ? timeSelector.value : '10';
+    const data = generateMockData(keyword, timeRange);
+    
+    // 更新统计卡片
+    document.getElementById('stat-total').textContent = data.total.toLocaleString();
+    document.getElementById('stat-appear').textContent = data.appear.toLocaleString();
+    document.getElementById('stat-ratio').textContent = data.ratio + '%';
+    
+    // 更新查询时段显示
+    document.getElementById('query-time-range').textContent = getTimeRangeStr(timeRange);
+    
+    // 更新时序图
+    if (lineChart) {
+      const colors = ['#0052d9', '#00a870', '#fa8c16', '#8b5cf6', '#f53f3f'];
+      const series = data.fieldData.map((item, index) => ({
+        name: item.name,
+        type: 'line',
+        data: item.data,
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 6,
+        lineStyle: { width: 2 },
+        itemStyle: { color: colors[index] },
+        areaStyle: { 
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: colors[index] + '80' }, { offset: 1, color: colors[index] + '00' }]
+          }
+        }
+      }));
+      
+      lineChart.setOption({
+        legend: { data: data.fieldData.map(item => item.name) },
+        xAxis: { data: data.timeLabels },
+        series: series
+      });
+    }
+    
+    // 更新去重后字段统计
+    const container = document.getElementById('field-stats-container');
+    if (container) {
+      let html = '';
+      data.fieldStats.forEach(item => {
+        html += `
+          <div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-2"><span>🔍</span><span>${item.value}</span></span>
+              <span class="text-xs text-[color:var(--text-color-secondary)]">${item.count.toLocaleString()}条 · ${item.percent}%</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${item.percent}%; background:${item.color}"></div></div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+    
+    console.log('统计视图已更新 - 关键字:', keyword || '(空)', ', 时间范围:', timeRange, '分钟');
+  }
+
+  // 绑定搜索事件
+  if (searchBtn) {
+    searchBtn.addEventListener('click', updateStatsView);
+  }
+  if (searchInput) {
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') updateStatsView();
+    });
+  }
+  // 绑定时间选择器事件
+  if (timeSelector) {
+    timeSelector.addEventListener('change', updateStatsView);
+  }
+
+  // 图表渲染逻辑 - TOP5字段值时序图
+  var chartEl = document.getElementById('top5-line-chart');
+  if (chartEl && window.echarts) {
+    lineChart = echarts.init(chartEl);
+    
+    // 时间轴数据（每2分钟一个点）
+    const timeLabels = [
+      '11:18', '11:20', '11:22', '11:24', '11:26', 
+      '11:28', '11:30', '11:32', '11:34'
+    ];
+    
+    // TOP5字段值数据
+    const fieldData = [
+      { name: '143', data: [120, 150, 130, 170, 190, 210, 180, 200, 220] },
+      { name: '121', data: [80, 90, 70, 100, 110, 95, 85, 105, 115] },
+      { name: '265', data: [50, 60, 55, 70, 65, 75, 60, 70, 80] },
+      { name: '168', data: [20, 25, 30, 22, 28, 32, 25, 30, 35] },
+      { name: '219', data: [10, 15, 12, 18, 14, 20, 16, 19, 22] }
+    ];
+    
+    // 颜色列表
+    const colors = ['#0052d9', '#00a870', '#fa8c16', '#8b5cf6', '#f53f3f'];
+    
+    // 构建系列数据
+    const series = fieldData.map((item, index) => ({
+      name: item.name,
+      type: 'line',
+      data: item.data,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: { width: 2 },
+      itemStyle: { color: colors[index] },
+      areaStyle: { 
+        color: {
+          type: 'linear',
+          x: 0,
+          y: 0,
+          x2: 0,
+          y2: 1,
+          colorStops: [{
+            offset: 0, color: colors[index] + '80' // 半透明
+          }, {
+            offset: 1, color: colors[index] + '00' // 全透明
+          }]
+        }
+      }
+    }));
+    
+    var option = {
+      tooltip: { 
+        trigger: 'axis',
+        axisPointer: { type: 'cross' }
+      },
+      legend: {
+        data: fieldData.map(item => item.name),
+        bottom: 0,  // 将图例移到图表底部
+        left: 'center', // 水平居中显示
+        textStyle: { fontSize: 12 }
+      },
+      grid: { 
+        left: '3%', 
+        right: '3%', 
+        bottom: '10%', // 增加底部间距，给图例留出空间
+        top: '5%',    // 减小顶部间距
+        containLabel: true 
+      },
+      xAxis: { 
+        type: 'category', 
+        data: timeLabels,
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      },
+      yAxis: { 
+        type: 'value',
+        name: '出现次数'
+      },
+      series: series
+    };
+    
+    chart.setOption(option);
+    window.addEventListener('resize', function(){ chart.resize(); });
+  }
+
+  // 右侧抽屉逻辑
+  const viewMoreBtn = document.getElementById('view-more-btn');
+  const drawerMask = document.getElementById('drawer-mask');
+  const rightDrawer = document.getElementById('right-drawer');
+  const drawerClose = document.getElementById('drawer-close');
+  const drawerStatContent = document.getElementById('drawer-stat-content');
+
+  // 定义颜色数组（循环使用）
+  const colorList = [
+    '#0052d9', '#00a870', '#fa8c16', '#3b82f6', '#8b5cf6',
+    '#f53f3f', '#722ed1', '#14b8a6', '#f97316', '#64748b'
+  ];
+
+  // 生成更多字段统计数据（数值型）
+  function generateMoreStats() {
+    let html = '';
+    // 生成数值字段样本（逐步递减）
+    for (let i = 100; i <= 115; i++) {
+      const label = String(i);
+      const idx = i - 100;
+      const percent = Math.max(2, (75 - idx * 3)).toFixed(2);
+      const count = Math.max(200, Math.floor(16000 - idx * 600));
+      const color = colorList[idx % colorList.length];
+      
+      html += `
+        <div class="drawer-stat-item">
+          <div class="flex items-center justify-between text-sm">
+            <span>${label}</span>
+            <span class="text-xs text-[color:var(--text-color-secondary)]">${count}条 · ${percent}%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:${percent}%; background:${color}"></div>
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+
+  // 打开抽屉
+  function openDrawer() {
+    // 生成并插入统计数据
+    drawerStatContent.innerHTML = generateMoreStats();
+    // 显示遮罩和抽屉
+    drawerMask.classList.add('show');
+    rightDrawer.classList.add('show');
+    // 禁止背景滚动
+    document.body.style.overflow = 'hidden';
+  }
+
+  // 关闭抽屉
+  function closeDrawer() {
+    drawerMask.classList.remove('show');
+    rightDrawer.classList.remove('show');
+    // 恢复背景滚动
+    document.body.style.overflow = '';
+  }
+
+  // 绑定事件
+  viewMoreBtn.addEventListener('click', openDrawer);
+  drawerClose.addEventListener('click', closeDrawer);
+  drawerMask.addEventListener('click', closeDrawer);
+
+  // 按ESC键关闭抽屉
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && rightDrawer.classList.contains('show')) {
+      closeDrawer();
+    }
+  });
+});
+</script>
+</body>
+</html>
