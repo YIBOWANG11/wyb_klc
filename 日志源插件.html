@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日志源插件</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #0052d9;
+            --primary-blue-light: #e6efff;
+            --text-color-primary: #1f2d3d;
+            --text-color-secondary: #64748b;
+            --border-color-split: #e5e7eb;
+            --bg-color-page: #f5f7fa;
+        }
+
+        body {
+            background-color: var(--bg-color-page);
+            font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+            font-size: 14px;
+            color: var(--text-color-primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            height: 48px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: #fff;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 600;
+            margin-right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 布局 */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 48px);
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 180px;
+            background: #fff;
+            border-right: 1px solid var(--border-color-split);
+            padding: 12px 0;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover {
+            background: #f5f7fa;
+            color: var(--text-color-primary);
+        }
+
+        .menu-item.active {
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+            border-left: 3px solid var(--primary-blue);
+            padding-left: 17px;
+        }
+
+        .menu-icon {
+            font-size: 16px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 20px 24px;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-color-primary);
+            margin-bottom: 20px;
+        }
+
+        /* 插件卡片网格 */
+        .plugin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 220px));
+            gap: 16px;
+        }
+
+        /* 插件卡片 */
+        .plugin-card {
+            background: #fff;
+            border: 1px solid var(--border-color-split);
+            border-radius: 8px;
+            padding: 16px;
+            position: relative;
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .plugin-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary-blue);
+        }
+
+        /* 状态标签 */
+        .status-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-tag.builtin {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+
+        .status-tag.available {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #86efac;
+        }
+
+        /* 插件图标 */
+        .plugin-icon {
+            width: 80px;
+            height: 80px;
+            margin: 24px auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--text-color-primary);
+        }
+
+        .plugin-icon.kafka {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        /* 插件名称 */
+        .plugin-name {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-color-primary);
+            margin-bottom: 4px;
+        }
+
+        /* 插件ID */
+        .plugin-id {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-color-secondary);
+        }
+
+        /* 弹窗遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        /* 弹窗内容 */
+        .modal-content {
+            background: #fff;
+            border-radius: 8px;
+            width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color-split);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 18px;
+            color: var(--text-color-secondary);
+        }
+
+        .modal-close:hover {
+            background: #f5f7fa;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* 详情项 */
+        .detail-item {
+            display: flex;
+            margin-bottom: 16px;
+        }
+
+        .detail-label {
+            width: 80px;
+            color: var(--text-color-secondary);
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: var(--text-color-primary);
+        }
+
+        /* 参数表格 */
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .param-table th {
+            background: #f9fafb;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-color-primary);
+            border-bottom: 1px solid var(--border-color-split);
+        }
+
+        .param-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color-split);
+            color: var(--text-color-primary);
+        }
+
+        .param-table tr:hover td {
+            background: #f9fafb;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-select {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color-split);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color-split);
+            border-radius: 4px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .pagination-btn:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .pagination-btn.active {
+            background: var(--primary-blue);
+            color: #fff;
+            border-color: var(--primary-blue);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 编辑插件按钮 */
+        .btn-edit {
+            background: var(--primary-blue);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .btn-edit:hover {
+            background: #0045b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="logo">
+            <span>📊</span>
+            <span>嘉为蓝鲸</span>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item">首页</div>
+            <div class="nav-item">视图</div>
+            <div class="nav-item">检索</div>
+            <div class="nav-item">场景</div>
+            <div class="nav-item">告警</div>
+            <div class="nav-item active">集成</div>
+            <div class="nav-item">管理</div>
+        </div>
+        <div class="nav-right">
+            <span>⚙️</span>
+            <span>💬</span>
+            <span>超级管理员 ▼</span>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- 左侧菜单 -->
+        <div class="sidebar">
+            <div class="menu-item">
+                <span class="menu-icon">📦</span>
+                <span>采集插件</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">🖥️</span>
+                <span>监控源插件</span>
+            </div>
+            <div class="menu-item active">
+                <span class="menu-icon">📄</span>
+                <span>日志源插件</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">⭐</span>
+                <span>告警源插件</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">📋</span>
+                <span>辅助分析插件</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">🎫</span>
+                <span>工单插件</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">🔗</span>
+                <span>ES接入</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">⚡</span>
+                <span>Kafka接入</span>
+            </div>
+            <div class="menu-item">
+                <span class="menu-icon">📁</span>
+                <span>归档仓库</span>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="page-title">日志源插件</div>
+
+            <!-- 插件卡片网格 -->
+            <div class="plugin-grid">
+                <!-- Kafka插件卡片 -->
+                <div class="plugin-card" id="kafka-card">
+                    <span class="status-tag builtin">内置</span>
+                    <div class="plugin-icon kafka">K</div>
+                    <div class="plugin-name">Kafka插件</div>
+                    <div class="plugin-id">ID: kafkaLogSource</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 插件详情弹窗 -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">插件详情</span>
+                <div class="modal-close" id="modal-close">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="detail-item">
+                    <span class="detail-label">插件ID：</span>
+                    <span class="detail-value">kafkaLogSource</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">插件名称：</span>
+                    <span class="detail-value">Kafka插件</span>
+                </div>
+
+                <div class="detail-item" style="align-items: flex-start;">
+                    <span class="detail-label">插件参数：</span>
+                    <div style="flex: 1;">
+                        <table class="param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数ID</th>
+                                    <th>参数名</th>
+                                    <th>参数类型</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>kafka_host</td>
+                                    <td>Kafka地址</td>
+                                    <td>文本</td>
+                                </tr>
+                                <tr>
+                                    <td>kafka_port</td>
+                                    <td>Kafka端口</td>
+                                    <td>文本</td>
+                                </tr>
+                                <tr>
+                                    <td>kafka_topic</td>
+                                    <td>Kafka_topic</td>
+                                    <td>文本</td>
+                                </tr>
+                                <tr>
+                                    <td>sasl_enabled</td>
+                                    <td>SASL认证开关</td>
+                                    <td>布尔</td>
+                                </tr>
+                                <tr>
+                                    <td>sasl_username</td>
+                                    <td>SASL账号</td>
+                                    <td>文本</td>
+                                </tr>
+                                <tr>
+                                    <td>sasl_password</td>
+                                    <td>SASL密码</td>
+                                    <td>密码</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="pagination">
+                            <div class="pagination-info">
+                                <span>共 6 条</span>
+                                <span>每页</span>
+                                <select class="pagination-select">
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                                <span>条</span>
+                            </div>
+                            <div class="pagination-nav">
+                                <button class="pagination-btn" disabled>&lt;</button>
+                                <button class="pagination-btn active">1</button>
+                                <button class="pagination-btn" disabled>&gt;</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 点击卡片打开弹窗
+        document.getElementById('kafka-card').addEventListener('click', function() {
+            document.getElementById('modal').classList.add('show');
+        });
+
+        // 关闭弹窗
+        document.getElementById('modal-close').addEventListener('click', function() {
+            document.getElementById('modal').classList.remove('show');
+        });
+
+        // 点击遮罩关闭弹窗
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

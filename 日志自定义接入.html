@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>自定义接入</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #0052d9;
+            --primary-blue-light: #e6efff;
+            --text-color-primary: #1f2d3d;
+            --text-color-secondary: #64748b;
+            --border-color-split: #e5e7eb;
+            --bg-color-page: #f5f7fa;
+        }
+
+        body {
+            background-color: var(--bg-color-page);
+            font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+            font-size: 14px;
+            color: var(--text-color-primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            height: 48px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: #fff;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 600;
+            margin-right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 布局 */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 48px);
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 180px;
+            background: #fff;
+            border-right: 1px solid var(--border-color-split);
+            padding: 12px 0;
+        }
+
+        .menu-group {
+            margin-bottom: 4px;
+        }
+
+        .menu-group-title {
+            padding: 12px 20px;
+            font-size: 14px;
+            color: var(--text-color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .menu-group-title:hover {
+            background: #f5f7fa;
+        }
+
+        .menu-group-title .icon {
+            font-size: 12px;
+            color: var(--text-color-secondary);
+        }
+
+        .menu-item {
+            padding: 10px 20px 10px 44px;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #f5f7fa;
+            color: var(--text-color-primary);
+        }
+
+        .menu-item.active {
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+            border-left: 3px solid var(--primary-blue);
+            padding-left: 41px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 16px 24px;
+        }
+
+        /* 面包屑 */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--text-color-secondary);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--text-color-primary);
+        }
+
+        /* 页面标签页 */
+        .page-tabs {
+            display: flex;
+            gap: 32px;
+            border-bottom: 1px solid var(--border-color-split);
+            margin-bottom: 20px;
+        }
+
+        .page-tab {
+            padding: 12px 0;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .page-tab:hover {
+            color: var(--text-color-primary);
+        }
+
+        .page-tab.active {
+            color: var(--text-color-primary);
+            border-bottom-color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        .help-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid var(--text-color-secondary);
+            color: var(--text-color-secondary);
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 4px;
+            cursor: help;
+        }
+
+        /* 操作栏 */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #0045b8;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 240px;
+            padding: 8px 12px 8px 12px;
+            border: 1px solid var(--border-color-split);
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .search-input::placeholder {
+            color: #c0c4cc;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-color-secondary);
+            cursor: pointer;
+        }
+
+        /* 表格容器 */
+        .table-container {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* 表格 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #fff;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-color-primary);
+            border-bottom: 1px solid var(--border-color-split);
+        }
+
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color-split);
+            color: var(--text-color-primary);
+        }
+
+        .table tr:hover td {
+            background: #f9fafb;
+        }
+
+        /* 状态标签 */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-tag.success {
+            background: #e6fffb;
+            color: #13c2c2;
+            border: 1px solid #87e8de;
+        }
+
+        .status-tag.error {
+            background: #fff1f0;
+            color: #ff4d4f;
+            border: 1px solid #ffa39e;
+        }
+
+        /* 开关 */
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 22px;
+            background: #c0c4cc;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .switch.active {
+            background: var(--primary-blue);
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+
+        .switch.active::after {
+            transform: translateX(22px);
+        }
+
+        /* 操作链接 */
+        .action-link {
+            color: var(--primary-blue);
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-link.danger {
+            color: #ff4d4f;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            font-size: 14px;
+            color: var(--text-color-secondary);
+        }
+
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-select {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color-split);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color-split);
+            border-radius: 4px;
+            cursor: pointer;
+            background: #fff;
+            color: var(--text-color-secondary);
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .pagination-btn.active {
+            background: var(--primary-blue);
+            color: #fff;
+            border-color: var(--primary-blue);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-goto {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pagination-goto input {
+            width: 50px;
+            padding: 4px 8px;
+            border: 1px solid var(--border-color-split);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* 日志源插件列 */
+        .plugin-name {
+            color: var(--text-color-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="logo">
+            <span>📊</span>
+            <span>嘉为蓝鲸</span>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item">首页</div>
+            <div class="nav-item">视图</div>
+            <div class="nav-item">检索</div>
+            <div class="nav-item">场景</div>
+            <div class="nav-item">告警</div>
+            <div class="nav-item">集成</div>
+            <div class="nav-item active">管理</div>
+        </div>
+        <div class="nav-right">
+            <span>⚙️</span>
+            <span>💬</span>
+            <span>超级管理员 ▼</span>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- 左侧菜单 -->
+        <div class="sidebar">
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>📋 接入指引</span>
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>🖥️ 监控对象</span>
+                    <span class="icon">›</span>
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>⚙️ 监控管理</span>
+                    <span class="icon">›</span>
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>📄 日志管理</span>
+                    <span class="icon">∨</span>
+                </div>
+                <div class="menu-item">日志主题</div>
+                <div class="menu-item">日志链路</div>
+                <div class="menu-item">模板管理</div>
+                <div class="menu-item">归档管理</div>
+                <div class="menu-item active">自定义接入</div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>⏱️ 性能观测</span>
+                    <span class="icon">›</span>
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>🔧 业务配置</span>
+                    <span class="icon">›</span>
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-group-title">
+                    <span>🔔 告警管理</span>
+                    <span class="icon">›</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 面包屑 -->
+            <div class="breadcrumb">
+                <span class="breadcrumb-item">日志管理</span>
+                <span>›</span>
+                <span class="breadcrumb-item active">自定义接入</span>
+            </div>
+
+            <!-- 页面标签页 -->
+            <div class="page-tabs">
+                <div class="page-tab active">Kafka接入</div>
+            </div>
+
+            <!-- 操作栏 -->
+            <div class="action-bar">
+                <button class="btn-primary">新增</button>
+                <div class="search-box">
+                    <input type="text" class="search-input" placeholder="支持任务名称搜索" />
+                    <span class="search-icon">🔍</span>
+                </div>
+            </div>
+
+            <!-- 表格 -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>任务名称</th>
+                            <th>日志源插件</th>
+                            <th>采集节点</th>
+                            <th>任务状态</th>
+                            <th>创建记录</th>
+                            <th>更新记录</th>
+                            <th>任务启停</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Kafka日志采集-01</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>172.16.32.63</td>
+                            <td><span class="status-tag success">正常</span></td>
+                            <td>2025-10-29 15:37:45 [admin]</td>
+                            <td>2025-10-29 15:38:13 [admin]</td>
+                            <td><div class="switch active"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Kafka日志采集-02</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>172.16.32.63</td>
+                            <td><span class="status-tag success">正常</span></td>
+                            <td>2025-10-26 09:27:12 [admin]</td>
+                            <td>2025-10-26 09:27:12 [admin]</td>
+                            <td><div class="switch active"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>测试任务</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>10.10.69.13</td>
+                            <td><span class="status-tag error">异常</span></td>
+                            <td>2025-03-16 17:00:00 [wyb_test]</td>
+                            <td>2025-03-16 17:08:39 [wyb_test]</td>
+                            <td><div class="switch active"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>生产环境日志</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>10.10.69.13</td>
+                            <td><span class="status-tag error">异常</span></td>
+                            <td>2025-03-16 16:59:38 [admin]</td>
+                            <td>2025-03-16 17:08:14 [admin]</td>
+                            <td><div class="switch"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>同心云平台</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>172.16.32.63</td>
+                            <td><span class="status-tag error">异常</span></td>
+                            <td>2025-03-16 16:58:45 [admin]</td>
+                            <td>2025-03-16 16:59:31 [admin]</td>
+                            <td><div class="switch active"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>基础设施日志</td>
+                            <td class="plugin-name">Kafka插件</td>
+                            <td>172.16.32.66</td>
+                            <td><span class="status-tag error">异常</span></td>
+                            <td>2025-03-16 16:57:45 [admin]</td>
+                            <td>2025-03-16 16:58:15 [admin]</td>
+                            <td><div class="switch active"></div></td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger">删除</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 分页 -->
+                <div class="pagination">
+                    <div class="pagination-info">
+                        <span>共 6 条</span>
+                        <span>每页</span>
+                        <select class="pagination-select">
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>条</span>
+                    </div>
+                    <div class="pagination-nav">
+                        <button class="pagination-btn" disabled>&lt;</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn" disabled>&gt;</button>
+                        <div class="pagination-goto">
+                            <span>前往</span>
+                            <input type="text" value="1" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 开关切换
+        document.querySelectorAll('.switch').forEach(sw => {
+            sw.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+
+        // 标签页切换
+        document.querySelectorAll('.page-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
